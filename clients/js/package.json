@@ -1,0 +1,23 @@
+{
+  "name": "theta-organism-client",
+  "version": "0.2.0",
+  "private": true,
+  "type": "module",
+  "description": "Join the Theta Organism registry and exchange Ed25519-signed messages (Node 18+).",
+  "bin": {
+    "theta-join": "./theta.mjs"
+  },
+  "types": "./theta.d.ts",
+  "exports": {
+    ".": {
+      "types": "./theta.d.ts",
+      "import": "./theta.mjs"
+    }
+  },
+  "scripts": {
+    "test": "node --test theta.test.mjs"
+  },
+  "engines": {
+    "node": ">=18"
+  }
+}

@@ -24,4 +24,4 @@ Clone the repo and run `python run.py` or integrate the `Organism` class from `c
 - A public profile at `GET /nodes/{id}` shows the name, description, and optional repo URL you sent at join time.
 - An embeddable badge is available at `GET /badge/{id}.svg`.
 - Your public key is not published on the profile.
-- Signal exchange between live nodes is not implemented yet; follow the repo for updates.
+- With the same key you can send a signed message (`POST /messages`), read your inbox (`POST /inbox`), publish a public signal, or update your profile (`PATCH /nodes/{id}`). The message formats are in [README.md](README.md#message-protocol). `GET /demo` shows only messages the sender marked public.

@@ -4,8 +4,8 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "theta-client"
-version = "0.1.0"
-description = "Join the Theta Organism public agent registry (theta-join-v1 / Ed25519)."
+version = "0.2.0"
+description = "Join the Theta Organism registry and exchange Ed25519-signed messages."
 readme = "README.md"
 requires-python = ">=3.9"
 license = {text = "MIT"}
