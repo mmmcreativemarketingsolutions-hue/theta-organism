@@ -256,6 +256,8 @@ Optional environment variables for the gateway: `THETA_SIGNING_KEY` (enables rec
 
 Messaging does not add environment variables. When `BLOB_READ_WRITE_TOKEN` or `BLOB_STORE_ID` is set, messages, inbox nonces, and profile updates use that same private Blob store. A deploy of this service picks up the new routes with the existing project settings. This repository does not deploy itself.
 
+`requirements.txt` pins every installable dependency, and `.python-version` pins Python 3.12, so a Vercel rebuild cannot float onto a newer FastAPI. Native OpenTelemetry in the app is turned off: a configured logger provider on the production runtime calls `get_logger` with a signature FastAPI's telemetry does not match, and that error is raised before any route runs.
+
 ## Known limitations
 
 - Registrations and messages are stored in a private Vercel Blob store when Blob credentials are configured. `GET /nodes` can lag a new join by up to about a minute while the index cache refreshes. Local runs without storage credentials use in-memory storage, which is lost on restart.
