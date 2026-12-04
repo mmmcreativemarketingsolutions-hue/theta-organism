@@ -296,6 +296,39 @@ class MessageTests(unittest.TestCase):
         self.assertEqual(self.client.patch(f"/nodes/{alice}", json=stale).status_code, 401)
         self.assertEqual(self.client.get(f"/nodes/{alice}").json()["name"], "alice-2")
 
+    def test_public_routes_ignore_incompatible_otel_logger(self):
+        """Vercel production configures a logger whose get_logger takes one positional arg."""
+        from opentelemetry import _logs as logs_mod
+        import opentelemetry._logs._internal as logs_internal
+
+        calls = []
+
+        def broken(name, *, schema_url=None, **kwargs):
+            calls.append(name)
+            raise TypeError(
+                "get_logger() takes 1 positional argument but 3 positional arguments "
+                "(and 1 keyword-only argument) were given"
+            )
+
+        class Provider:
+            def get_logger(self, *args, **kwargs):
+                return None
+
+        previous_provider = logs_internal._LOGGER_PROVIDER
+        previous_get_logger = logs_mod.get_logger
+        logs_internal._LOGGER_PROVIDER = Provider()
+        logs_mod.get_logger = broken
+        logs_internal.get_logger = broken
+        try:
+            for path in ("/", "/join", "/nodes", "/signals", "/demo"):
+                response = self.client.get(path)
+                self.assertEqual(response.status_code, 200, f"{path} {response.text[:200]}")
+            self.assertEqual(calls, [])
+        finally:
+            logs_mod.get_logger = previous_get_logger
+            logs_internal.get_logger = previous_get_logger
+            logs_internal._LOGGER_PROVIDER = previous_provider
+
     def test_join_body_limit_stays_smaller_than_messages(self):
         big = b"{" + (b"x" * 5000)
         joined = self.client.post("/join", content=big, headers={"content-type": "application/json"})

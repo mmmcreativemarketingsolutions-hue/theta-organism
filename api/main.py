@@ -100,7 +100,17 @@ _TOPIC = re.compile(r"^[a-z0-9][a-z0-9_-]{0,31}$")
 SIGNING_KEY = os.environ.get("THETA_SIGNING_KEY", "")
 ADMIN_TOKEN = os.environ.get("THETA_ADMIN_TOKEN", "")
 
-app = FastAPI(title="Theta Organism Gateway", version="0.5.0")
+# Native OpenTelemetry is off. On Vercel production the runtime installs a
+# logger provider whose get_logger() accepts only the name positionally.
+# FastAPI 0.142+ calls get_logger(name, version, provider, schema_url=...),
+# and that TypeError is raised from the ASGI entrypoint, so every route
+# returns 500 once a provider is configured. This gateway does not export
+# traces, metrics, or logs.
+app = FastAPI(
+    title="Theta Organism Gateway",
+    version="0.5.1",
+    telemetry={"tracing": False, "metrics": False, "logs": False},
+)
 
 _hits: Dict[str, Deque[float]] = defaultdict(deque)
 log = logging.getLogger("theta")
